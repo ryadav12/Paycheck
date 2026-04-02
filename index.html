@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yadav-Patel Paycheck Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0b0d11;--card:#13161e;--card2:#181c26;--border:#232838;--text:#e2e5f0;--dim:#6b7294;--accent:#7c6ef6;--accentL:#9d92fc;--green:#34d399;--greenD:#059669;--red:#f87171;--orange:#fbbf24;--cyan:#22d3ee;--purple:#c084fc;--ravi:#7c6ef6;--raviL:rgba(124,110,246,.12);--kazumi:#f472b6;--kazumiL:rgba(244,114,182,.12);--hh:#34d399;--hhL:rgba(52,211,153,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+
+/* Header */
+.hdr{padding:20px 28px;background:linear-gradient(135deg,#13161e,#181c28);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.hdr h1{font-size:20px;font-weight:700;background:linear-gradient(135deg,var(--accentL),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr .sub{font-size:12px;color:var(--dim);margin-top:2px}
+.hdr .upbtn{background:var(--accent);color:#fff;border:none;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+.hdr .upbtn:hover{background:var(--accentL)}
+.hdr .upbtn svg{width:16px;height:16px}
+input[type=file]{display:none}
+
+/* Tabs */
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);padding:0 28px;overflow-x:auto}
+.tab{padding:12px 20px;font-size:13px;font-weight:500;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accentL);border-color:var(--accent)}
+.tc{display:none;padding:24px 28px;max-width:1400px}.tc.active{display:block}
+
+/* Cards */
+.g{display:grid;gap:14px;margin-bottom:20px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.c{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;transition:.2s}
+.c:hover{border-color:#3a3f5a}
+.c.hero{border-color:rgba(124,110,246,.25);background:linear-gradient(135deg,var(--card),var(--card2))}
+.cl{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.cv{font-size:26px;font-weight:700}.cv.sm{font-size:20px}
+.cv.green{color:var(--green)}.cv.accent{color:var(--accentL)}.cv.pink{color:var(--kazumi)}.cv.orange{color:var(--orange)}.cv.cyan{color:var(--cyan)}.cv.purple{color:var(--purple)}
+.cs{font-size:11px;color:var(--dim);margin-top:3px}
+.badge{display:inline-block;padding:1px 7px;border-radius:4px;font-size:10px;font-weight:600}
+.badge-r{background:var(--raviL);color:var(--ravi)}.badge-k{background:var(--kazumiL);color:var(--kazumi)}.badge-h{background:var(--hhL);color:var(--hh)}
+.src{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9px;font-weight:600;margin-left:4px}
+.src.w2{background:rgba(52,211,153,.12);color:var(--green)}.src.ps{background:var(--raviL);color:var(--accentL)}.src.tx{background:rgba(251,191,36,.12);color:var(--orange)}
+
+/* Section titles */
+.st{font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.st .dot{width:7px;height:7px;border-radius:50%}
+.divider{border:none;border-top:1px solid var(--border);margin:28px 0 22px}
+
+/* Tables */
+.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt th{text-align:left;padding:8px 10px;background:rgba(124,110,246,.06);color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.dt td{padding:8px 10px;border-bottom:1px solid var(--border)}
+.dt .n{text-align:right;font-variant-numeric:tabular-nums}
+.dt .tot td{font-weight:700;background:rgba(52,211,153,.04)}
+
+/* Chart */
+.cc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px}
+.cc h3{font-size:13px;font-weight:600;color:var(--dim);margin-bottom:14px}
+.cw{position:relative;height:280px}
+
+/* Projections */
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center}
+.pc.con{border-top:3px solid var(--orange)}.pc.exp{border-top:3px solid var(--green)}.pc.opt{border-top:3px solid var(--cyan)}
+.pl{font-size:12px;color:var(--dim);margin-bottom:3px}
+.pv{font-size:20px;font-weight:700;margin-bottom:2px}
+.pss{font-size:11px;color:var(--dim)}
+
+/* Muted */
+.muted{opacity:.5;transition:opacity .3s}.muted:hover{opacity:.85}
+.muted .cv{font-size:20px}
+
+/* Responsive */
+@media(max-width:900px){.g3,.g4{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.pg{grid-template-columns:1fr}.hdr{flex-direction:column;gap:10px}.tabs{overflow-x:auto}}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div><h1>Yadav-Patel Paycheck Dashboard</h1><div class="sub">W2s, Paychecks & 1040s &mdash; 2023 to Present</div></div>
+  <button class="upbtn" onclick="document.getElementById('fi').click()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Upload Paycheck
+  </button>
+  <input type="file" id="fi" accept=".pdf" multiple>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="go('main')">Dashboard</div>
+  <div class="tab" onclick="go('detail')">Detailed Breakdown</div>
+  <div class="tab" onclick="go('taxes')">Taxes & 1040</div>
+  <div class="tab" onclick="go('ret')">401(k) & Retirement</div>
+  <div class="tab" onclick="go('trends')">Trends</div>
+</div>
+
+<!-- ===== MAIN DASHBOARD ===== -->
+<div id="main" class="tc active"></div>
+
+<!-- ===== DETAIL ===== -->
+<div id="detail" class="tc"></div>
+
+<!-- ===== TAXES ===== -->
+<div id="taxes" class="tc"></div>
+
+<!-- ===== RETIREMENT ===== -->
+<div id="ret" class="tc"></div>
+
+<!-- ===== TRENDS ===== -->
+<div id="trends" class="tc"></div>
+
+<script>
+// ================================================================
+//  DATA STORE
+// ================================================================
+const D = {
+  ravi: {
+    2023: { src:'W2', emp:'Highmark Inc', w2:133366.34, fed:21895.36, nj:9879.60, ss:9663.71, med:2260.06, k401:22500, match:6025.95, gross:159507.52, net:88290.64, base:157588, incent:0, njW:137136.08, ssW:155866.34 },
+    2024: { src:'W2', emp:'Highmark Inc+Health', w2:164782.45, fed:21486.36, nj:10459.37, ss:11593.23, med:2722.85, k401:23000, match:7629.74, gross:191542.73, net:112593.31, base:162437, incent:20211.62, njW:168677.25, ssW:186987.56 },
+    2025: { src:'W2', emp:'Highmark Inc', w2:144249.02, fed:26988.88, nj:8717.22, ss:10261.10, med:2399.77, k401:21252.52, match:6333.05, gross:171890.86, net:93911.39, base:167187, incent:24035.74, njW:150763, ssW:165501.54 },
+    2026: { src:'Paycheck', emp:'Highmark Inc', w2:66857.10, fed:13163.53, nj:4551.65, ss:4516.22, med:1056.21, k401:5985.13, match:2936.20, gross:74153.59, net:42793.50, base:42439.87, incent:28391.60, njW:68206.84, ssW:74153.59, checks:7, lastCheck:'03/27/2026' },
+  },
+  kazumi: {
+    2023: { src:'W2', emp:'CVS + Caremark', w2:117581.12, fed:18637.05, nj:7110.71, ss:8685.03, med:2031.18, k401:22500, match:0, gross:140081.12, net:null, base:null, njW:117581.12, ssW:140081.12 },
+    2024: { src:'W2', emp:'CVS Pharmacy', w2:119642.44, fed:12236.96, nj:5957.87, ss:8778.04, med:2052.93, k401:23000, match:0, gross:142642.44, net:null, base:null, njW:119642.44, ssW:141581.24 },
+    2025: { src:'Est', emp:'CVS Pharmacy (est)', w2:125000, fed:13000, nj:6200, ss:9114, med:2132, k401:23500, match:0, gross:148500, net:null, base:null, njW:125000, ssW:147000, est:true },
+    2026: { src:'Paycheck', emp:'CVS Pharmacy Inc', w2:59036.52, fed:10822.55, nj:2103.04, ss:3767.20, med:881.04, k401:4470.82, match:0, gross:60735.19, net:32807.52, base:35692.34, incent:24485.17, njW:59036.52, ssW:60761.29, checks:6, lastCheck:'03/31/2026' },
+  },
+  t1040: {
+    2023: { income:250947, agi:244697, taxable:242486, tax:33497, withheld:40532, result:7035, type:'refund' },
+    2024: { income:284425, agi:278418, taxable:249218, tax:42530, withheld:33724, result:7766, type:'owed', childCredit:4000 },
+  },
+};
+
+// Helpers
+const $=s=>document.getElementById(s);
+const F=(n,d=0)=>n==null?'N/A':'$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const P=(n,d)=>d?(n/d*100).toFixed(1)+'%':'N/A';
+const yrs=[2023,2024,2025];
+const CI={};
+function DC(id){if(CI[id]){CI[id].destroy();delete CI[id]}}
+
+function hh(y){
+  const r=D.ravi[y]||{},k=D.kazumi[y]||{};
+  return{w2:(r.w2||0)+(k.w2||0),gross:(r.gross||0)+(k.gross||0),net:r.net!=null&&k.net!=null?r.net+k.net:r.net,
+    fed:(r.fed||0)+(k.fed||0),nj:(r.nj||0)+(k.nj||0),ss:(r.ss||0)+(k.ss||0),med:(r.med||0)+(k.med||0),
+    k401:(r.k401||0)+(k.k401||0),match:(r.match||0)+(k.match||0)};
+}
+
+// Tab switching
+function go(id){
+  document.querySelectorAll('.tab').forEach(t=>{const o=t.getAttribute('onclick');t.classList.toggle('active',o&&o.includes("'"+id+"'"))});
+  document.querySelectorAll('.tc').forEach(t=>t.classList.toggle('active',t.id===id));
+  render(id);
+}
+
+// ================================================================
+//  MAIN DASHBOARD
+// ================================================================
+function renderMain(){
+  const r26=D.ravi[2026], k26=D.kazumi[2026], h26={w2:(r26.w2||0)+(k26.w2||0),gross:(r26.gross||0)+(k26.gross||0),net:r26.net,k401:(r26.k401||0)+(k26.k401||0)};
+  const has26=r26.checks>0;
+  const now=new Date(), doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5), pctYr=(doy/365*100).toFixed(0);
+
+  // ---- 2026 YTD stats for annualization
+  const annGross=has26?h26.gross/(doy/365):0;
+  const annNet=has26&&r26.net?r26.net/(doy/365):0;
+  const ann401=has26?h26.k401/(doy/365):0;
+
+  let html='';
+
+  // === SECTION 1: YTD 2026 Household hero ===
+  html+=`<div class="st"><div class="dot" style="background:var(--hh)"></div> 2026 YTD &mdash; Household <span class="src ps">PAYCHECK</span></div>`;
+  if(has26){
+    html+=`<div style="font-size:11px;color:var(--dim);margin-bottom:10px">${pctYr}% through 2026 &bull; ${r26.checks} Ravi paycheck(s) loaded &bull; Last: ${r26.lastCheck}</div>`;
+    html+=`<div class="g g3">
+      <div class="c hero"><div class="cl">Household YTD Gross</div><div class="cv green">${F(h26.gross)}</div><div class="cs">Annualized: ${F(annGross)}</div></div>
+      <div class="c hero"><div class="cl">Household YTD Net</div><div class="cv accent">${F(r26.net)}</div><div class="cs">Ravi only (Kazumi pending)</div></div>
+      <div class="c hero"><div class="cl">Household YTD 401(k)</div><div class="cv purple">${F(h26.k401)}</div><div class="cs">Annualized: ${F(ann401)}</div></div>
+    </div>`;
+  } else {
+    html+=`<div style="text-align:center;padding:36px;border:2px dashed var(--border);border-radius:10px;color:var(--dim);margin-bottom:20px"><div style="font-size:28px;margin-bottom:8px">&#128203;</div><div style="font-size:15px;color:var(--text);font-weight:600;margin-bottom:4px">No 2026 Paychecks Yet</div><div style="font-size:13px">Upload paychecks to start tracking 2026</div></div>`;
+  }
+
+  // === SECTION 2: Individual Ravi & Kazumi 2026 YTD ===
+  html+=`<div class="st" style="margin-top:4px"><div class="dot" style="background:var(--accent)"></div> Individual YTD 2026</div>`;
+  html+=`<div class="g g2">
+    <div class="c"><div class="cl"><span class="badge badge-r">Ravi</span> ${r26.emp}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px">
+        <div><div class="cl">Gross</div><div class="cv sm accent">${F(r26.gross)}</div></div>
+        <div><div class="cl">Net</div><div class="cv sm green">${F(r26.net)}</div></div>
+        <div><div class="cl">401(k)</div><div class="cv sm purple">${F(r26.k401)}</div><div class="cs">Match: ${F(r26.match)}</div></div>
+      </div>
+    </div>
+    <div class="c"><div class="cl"><span class="badge badge-k">Kazumi</span> ${k26.est?'Pending Paychecks':k26.emp}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px">
+        <div><div class="cl">Gross</div><div class="cv sm pink">${k26.gross?F(k26.gross):'&mdash;'}</div></div>
+        <div><div class="cl">Net</div><div class="cv sm green">${k26.net?F(k26.net):'&mdash;'}</div></div>
+        <div><div class="cl">401(k)</div><div class="cv sm purple">${k26.k401?F(k26.k401):'&mdash;'}</div></div>
+      </div>
+    </div>
+  </div>`;
+
+  // === SECTION 3: Expected Annual Earnings, Taxes, 401k ===
+  html+=`<hr class="divider"><div class="st"><div class="dot" style="background:var(--cyan)"></div> 2026 Expected Annual Projections</div>`;
+
+  const raviBase=D.ravi[2025].base||167187;
+  const raviIncent=24036;
+  const kazBase=145000;
+  const irsLimit=23500;
+
+  const scenarios=[
+    {lbl:'Conservative',cls:'con',clr:'var(--orange)',rG:raviBase*.98,kG:kazBase*.96,desc:'No bonus / minimal OT',
+     rFed:raviBase*.98*.155,kFed:kazBase*.96*.105,rNJ:raviBase*.98*.058,kNJ:kazBase*.96*.050,r401:irsLimit,k401:irsLimit},
+    {lbl:'Expected',cls:'exp',clr:'var(--green)',rG:raviBase+raviIncent*.8,kG:kazBase*1.02,desc:'Normal perf, ~3% raise',
+     rFed:(raviBase+raviIncent*.8)*.165,kFed:kazBase*1.02*.105,rNJ:(raviBase+raviIncent*.8)*.058,kNJ:kazBase*1.02*.050,r401:irsLimit,k401:irsLimit},
+    {lbl:'Optimistic',cls:'opt',clr:'var(--cyan)',rG:(raviBase+raviIncent)*1.05,kG:kazBase*1.08,desc:'Strong bonus + OT',
+     rFed:(raviBase+raviIncent)*1.05*.175,kFed:kazBase*1.08*.110,rNJ:(raviBase+raviIncent)*1.05*.060,kNJ:kazBase*1.08*.052,r401:irsLimit,k401:irsLimit},
+  ];
+
+  html+=`<div class="c" style="overflow-x:auto"><table class="dt"><thead><tr>
+    <th></th><th class="n">Conservative</th><th class="n">Expected</th><th class="n">Optimistic</th>
+  </tr></thead><tbody>`;
+
+  const rows=[
+    ['Household Gross', s=>F(s.rG+s.kG)],
+    ['&nbsp;&nbsp;Ravi Gross', s=>F(s.rG)],
+    ['&nbsp;&nbsp;Kazumi Gross', s=>F(s.kG)],
+    ['Household Federal Tax', s=>F(s.rFed+s.kFed)],
+    ['&nbsp;&nbsp;Ravi Federal', s=>F(s.rFed)],
+    ['&nbsp;&nbsp;Kazumi Federal', s=>F(s.kFed)],
+    ['Household NJ State Tax', s=>F(s.rNJ+s.kNJ)],
+    ['&nbsp;&nbsp;Ravi NJ', s=>F(s.rNJ)],
+    ['&nbsp;&nbsp;Kazumi NJ', s=>F(s.kNJ)],
+    ['Household 401(k)', s=>F(s.r401+s.k401)],
+    ['&nbsp;&nbsp;Ravi 401(k)', s=>F(s.r401)],
+    ['&nbsp;&nbsp;Kazumi 401(k)', s=>F(s.k401)],
+    ['Household Net (est)', s=>{const g=s.rG+s.kG,f=s.rFed+s.kFed,n=s.rNJ+s.kNJ,fi=(g*.0765),ret=s.r401+s.k401;return F(g-f-n-fi-ret);}],
+  ];
+  rows.forEach(([lbl,fn])=>{
+    const isTot=!lbl.startsWith('&nbsp;');
+    html+=`<tr${isTot?' class="tot"':''}><td>${lbl}</td>`;
+    scenarios.forEach(s=>{html+=`<td class="n">${fn(s)}</td>`;});
+    html+=`</tr>`;
+  });
+  html+=`</tbody></table></div>`;
+
+  // === SECTION 4: 2025 Full Year (muted) ===
+  html+=`<hr class="divider"><div class="muted">`;
+  html+=`<div class="st"><div class="dot" style="background:var(--dim)"></div> 2025 Full Year <span class="src w2">W2</span></div>`;
+  const h25=hh(2025),r25=D.ravi[2025],k25=D.kazumi[2025];
+  html+=`<div class="g g3">
+    <div class="c"><div class="cl">Household Gross</div><div class="cv green">${F(h25.w2)}</div></div>
+    <div class="c"><div class="cl">Ravi Gross</div><div class="cv accent">${F(r25.w2)}</div><div class="cs">Net: ${F(r25.net)}</div></div>
+    <div class="c"><div class="cl">Kazumi Gross</div><div class="cv pink">${F(k25.w2)}</div><div class="cs">${k25.est?'Estimated':'W2'}</div></div>
+  </div>`;
+  html+=`<div class="g g4">
+    <div class="c"><div class="cl">Federal Tax</div><div class="cv sm orange">${F(h25.fed)}</div></div>
+    <div class="c"><div class="cl">NJ State Tax</div><div class="cv sm cyan">${F(h25.nj)}</div></div>
+    <div class="c"><div class="cl">401(k)</div><div class="cv sm purple">${F(h25.k401)}</div></div>
+    <div class="c"><div class="cl">FICA</div><div class="cv sm" style="color:var(--dim)">${F(h25.ss+h25.med)}</div></div>
+  </div></div>`;
+
+  // === SECTION 5: Historical mini-chart ===
+  html+=`<div class="g g2" style="margin-top:20px">
+    <div class="cc"><h3>Household W2 Wages by Year</h3><div class="cw"><canvas id="mC1"></canvas></div></div>
+    <div class="cc"><h3>401(k) Contributions by Year</h3><div class="cw"><canvas id="mC2"></canvas></div></div>
+  </div>`;
+
+  $('main').innerHTML=html;
+
+  // Charts
+  DC('mC1');
+  CI['mC1']=new Chart($('mC1').getContext('2d'),{type:'bar',data:{labels:yrs,datasets:[
+    {label:'Ravi',data:yrs.map(y=>D.ravi[y].w2),backgroundColor:'rgba(124,110,246,.7)',borderRadius:4},
+    {label:'Kazumi',data:yrs.map(y=>D.kazumi[y].w2),backgroundColor:'rgba(244,114,182,.7)',borderRadius:4},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7294'}}},scales:{x:{stacked:true,ticks:{color:'#6b7294'},grid:{color:'#232838'}},y:{stacked:true,ticks:{color:'#6b7294',callback:v=>'$'+v/1e3+'k'},grid:{color:'#232838'}}}}});
+
+  DC('mC2');
+  CI['mC2']=new Chart($('mC2').getContext('2d'),{type:'bar',data:{labels:yrs,datasets:[
+    {label:'Ravi 401k',data:yrs.map(y=>D.ravi[y].k401),backgroundColor:'rgba(124,110,246,.6)',borderRadius:4},
+    {label:'Kazumi 401k',data:yrs.map(y=>D.kazumi[y].k401),backgroundColor:'rgba(244,114,182,.6)',borderRadius:4},
+    {label:'Ravi Match',data:yrs.map(y=>D.ravi[y].match),backgroundColor:'rgba(124,110,246,.3)',borderRadius:4},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7294'}}},scales:{x:{stacked:true,ticks:{color:'#6b7294'},grid:{color:'#232838'}},y:{stacked:true,ticks:{color:'#6b7294',callback:v=>'$'+v/1e3+'k'},grid:{color:'#232838'}}}}});
+}
+
+// ================================================================
+//  DETAIL TAB
+// ================================================================
+function renderDetail(){
+  let html=`<div class="st"><div class="dot" style="background:var(--hh)"></div> Earnings by Year & Person</div>`;
+  html+=`<div class="c" style="overflow-x:auto"><table class="dt"><thead><tr>
+    <th>Year</th><th>Person</th><th>Employer</th><th class="n">W2 Wages</th><th class="n">Gross Pay</th><th class="n">Net Pay</th><th class="n">Fed Tax</th><th class="n">NJ Tax</th><th class="n">401(k)</th><th>Src</th>
+  </tr></thead><tbody>`;
+  [...yrs,2026].forEach(y=>{
+    const r=D.ravi[y],k=D.kazumi[y],h=hh(y);
+    html+=`<tr><td rowspan="3"><strong>${y}</strong></td><td><span class="badge badge-r">Ravi</span></td><td>${r.emp}</td>
+      <td class="n">${F(r.w2)}</td><td class="n">${F(r.gross)}</td><td class="n">${F(r.net)}</td>
+      <td class="n">${F(r.fed)}</td><td class="n">${F(r.nj)}</td><td class="n">${F(r.k401)}</td>
+      <td><span class="src ${r.src==='W2'?'w2':'ps'}">${r.src}</span></td></tr>`;
+    html+=`<tr><td><span class="badge badge-k">Kazumi</span></td><td>${k.emp}</td>
+      <td class="n">${F(k.w2)}${k.est?'*':''}</td><td class="n">${F(k.gross)}${k.est?'*':''}</td><td class="n">${F(k.net)}</td>
+      <td class="n">${F(k.fed)}${k.est?'*':''}</td><td class="n">${F(k.nj)}${k.est?'*':''}</td><td class="n">${F(k.k401)}${k.est?'*':''}</td>
+      <td><span class="src ${k.est?'ps':'w2'}">${k.src}</span></td></tr>`;
+    html+=`<tr class="tot"><td colspan="2">Household</td>
+      <td class="n">${F(h.w2)}</td><td class="n">${F(h.gross)}</td><td class="n">${h.net?F(h.net):'Partial'}</td>
+      <td class="n">${F(h.fed)}</td><td class="n">${F(h.nj)}</td><td class="n">${F(h.k401)}</td><td></td></tr>`;
+  });
+  html+=`</tbody></table></div>`;
+  html+=`<div class="cs" style="margin-top:6px">* Kazumi 2025 estimated from trend; 2026 pending paycheck uploads</div>`;
+
+  // Charts
+  html+=`<div class="g g2" style="margin-top:20px">
+    <div class="cc"><h3>Ravi: W2 vs Gross vs Net</h3><div class="cw"><canvas id="dC1"></canvas></div></div>
+    <div class="cc"><h3>Kazumi W2 Wages</h3><div class="cw"><canvas id="dC2"></canvas></div></div>
+  </div>`;
+
+  $('detail').innerHTML=html;
+
+  DC('dC1');
+  CI['dC1']=new Chart($('dC1').getContext('2d'),{type:'line',data:{labels:yrs,datasets:[
+    {label:'W2 Wages',data:yrs.map(y=>D.ravi[y].w2),borderColor:'#7c6ef6',backgroundColor:'rgba(124,110,246,.08)',fill:true,tension:.3},
+    {label:'Gross Pay',data:yrs.map(y=>D.ravi[y].gross),borderColor:'#34d399',borderDash:[5,5],tension:.3},
+    {label:'Net Pay',data:yrs.map(y=>D.ravi[y].net),borderColor:'#fbbf24',tension:.3},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7294'}}},scales:{x:{ticks:{color:'#6b7294'},grid:{color:'#232838'}},y:{ticks:{color:'#6b7294',callback:v=>'$'+v/1e3+'k'},grid:{color:'#232838'}}}}});
+
+  DC('dC2');
+  CI['dC2']=new Chart($('dC2').getContext('2d'),{type:'line',data:{labels:yrs,datasets:[
+    {label:'W2 Wages',data:yrs.map(y=>D.kazumi[y].w2),borderColor:'#f472b6',backgroundColor:'rgba(244,114,182,.08)',fill:true,tension:.3},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7294'}}},scales:{x:{ticks:{color:'#6b7294'},grid:{color:'#232838'}},y:{ticks:{color:'#6b7294',callback:v=>'$'+v/1e3+'k'},grid:{color:'#232838'}}}}});
+}
+
+// ================================================================
+//  TAXES TAB
+// ================================================================
+function renderTaxes(){
+  let html=`<div class="st"><div class="dot" style="background:var(--orange)"></div> Federal Income Tax Withheld</div>`;
+  html+=`<div class="c" style="overflow-x:auto"><table class="dt"><thead><tr><th>Year</th><th>Person</th><th class="n">W2 Wages</th><th class="n">Federal Withheld</th><th class="n">Eff Rate</th></tr></thead><tbody>`;
+  yrs.forEach(y=>{
+    const r=D.ravi[y],k=D.kazumi[y],h=hh(y);
+    html+=`<tr><td rowspan="3"><strong>${y}</strong></td><td><span class="badge badge-r">Ravi</span></td><td class="n">${F(r.w2)}</td><td class="n">${F(r.fed)}</td><td class="n">${P(r.fed,r.w2)}</td></tr>`;
+    html+=`<tr><td><span class="badge badge-k">Kazumi</span></td><td class="n">${F(k.w2)}</td><td class="n">${F(k.fed)}</td><td class="n">${P(k.fed,k.w2)}</td></tr>`;
+    html+=`<tr class="tot"><td>Household</td><td class="n">${F(h.w2)}</td><td class="n">${F(h.fed)}</td><td class="n">${P(h.fed,h.w2)}</td></tr>`;
+  });
+  html+=`</tbody></table></div>`;
+
+  html+=`<div class="st" style="margin-top:22px"><div class="dot" style="background:var(--cyan)"></div> NJ State Income Tax</div>`;
+  html+=`<div class="c" style="overflow-x:auto"><table class="dt"><thead><tr><th>Year</th><th>Person</th><th class="n">NJ Wages</th><th class="n">NJ Tax</th><th class="n">Rate</th></tr></thead><tbody>`;
+  yrs.forEach(y=>{
+    const r=D.ravi[y],k=D.kazumi[y],h=hh(y);
+    html+=`<tr><td rowspan="3"><strong>${y}</strong></td><td><span class="badge badge-r">Ravi</span></td><td class="n">${F(r.njW)}</td><td class="n">${F(r.nj)}</td><td class="n">${P(r.nj,r.njW)}</td></tr>`;
+    html+=`<tr><td><span class="badge badge-k">Kazumi</span></td><td class="n">${F(k.njW)}</td><td class="n">${F(k.nj)}</td><td class="n">${P(k.nj,k.njW)}</td></tr>`;
+    html+=`<tr class="tot"><td>Household</td><td class="n">${F((r.njW||0)+(k.njW||0))}</td><td class="n">${F(h.nj)}</td><td class="n">${P(h.nj,(r.njW||0)+(k.njW||0))}</td></tr>`;
+  });
+  html+=`</tbody></table></div>`;
+
+  html+=`<div class="st" style="margin-top:22px"><div class="dot" style="background:var(--purple)"></div> FICA (SS + Medicare)</div>`;
+  html+=`<div class="c" style="overflow-x:auto"><table class="dt"><thead><tr><th>Year</th><th>Person</th><th class="n">SS Tax</th><th class="n">Medicare</th><th class="n">Total</th></tr></thead><tbody>`;
+  yrs.forEach(y=>{
+    const r=D.ravi[y],k=D.kazumi[y],h=hh(y);
+    html+=`<tr><td rowspan="3"><strong>${y}</strong></td><td><span class="badge badge-r">Ravi</span></td><td class="n">${F(r.ss)}</td><td class="n">${F(r.med)}</td><td class="n">${F(r.ss+r.med)}</td></tr>`;
+    html+=`<tr><td><span class="badge badge-k">Kazumi</span></td><td class="n">${F(k.ss)}</td><td class="n">${F(k.med)}</td><td class="n">${F(k.ss+k.med)}</td></tr>`;
+    html+=`<tr class="tot"><td>Household</td><td class="n">${F(h.ss)}</td><td class="n">${F(h.med)}</td><td class="n">${F(h.ss+h.med)}</td></tr>`;
+  });
+  html+=`</tbody></table></div>`;
+
+  html+=`<div class="st" style="margin-top:22px"><div class="dot" style="background:var(--green)"></div> 1040 Tax Return Summary <span class="src tx">1040</span></div>`;
+  html+=`<div class="c" style="overflow-x:auto"><table class="dt"><thead><tr><th>Year</th><th class="n">W2 Income</th><th class="n">AGI</th><th class="n">Taxable</th><th class="n">Total Tax</th><th class="n">Withheld</th><th class="n">Result</th></tr></thead><tbody>`;
+  [2023,2024].forEach(y=>{
+    const t=D.t1040[y];
+    html+=`<tr><td><strong>${y}</strong></td><td class="n">${F(t.income)}</td><td class="n">${F(t.agi)}</td><td class="n">${F(t.taxable)}</td><td class="n">${F(t.tax)}</td><td class="n">${F(t.withheld)}</td>
+      <td class="n" style="color:${t.type==='refund'?'var(--green)':'var(--red)'}">${t.type==='refund'?'+':'-'}${F(t.result)} ${t.type==='refund'?'refund':'owed'}</td></tr>`;
+  });
+  html+=`</tbody></table></div>`;
+
+  html+=`<div class="g g2" style="margin-top:20px">
+    <div class="cc"><h3>Tax Withheld by Year</h3><div class="cw"><canvas id="tC1"></canvas></div></div>
+    <div class="cc"><h3>Effective Withholding Rate</h3><div class="cw"><canvas id="tC2"></canvas></div></div>
+  </div>`;
+
+  $('taxes').innerHTML=html;
+
+  DC('tC1');
+  CI['tC1']=new Chart($('tC1').getContext('2d'),{type:'bar',data:{labels:yrs,datasets:[
+    {label:'Ravi Fed',data:yrs.map(y=>D.ravi[y].fed),backgroundColor:'rgba(124,110,246,.7)',borderRadius:4},
+    {label:'Kazumi Fed',data:yrs.map(y=>D.kazumi[y].fed),backgroundColor:'rgba(244,114,182,.7)',borderRadius:4},
+    {label:'Ravi NJ',data:yrs.map(y=>D.ravi[y].nj),backgroundColor:'rgba(34,211,238,.7)',borderRadius:4},
+    {label:'Kazumi NJ',data:yrs.map(y=>D.kazumi[y].nj),backgroundColor:'rgba(251,191,36,.7)',borderRadius:4},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7294'}}},scales:{x:{ticks:{color:'#6b7294'},grid:{color:'#232838'}},y:{ticks:{color:'#6b7294',callback:v=>'$'+v/1e3+'k'},grid:{color:'#232838'}}}}});
+
+  DC('tC2');
+  CI['tC2']=new Chart($('tC2').getContext('2d'),{type:'line',data:{labels:[2023,2024],datasets:[
+    {label:'1040 Eff Rate',data:[2023,2024].map(y=>(D.t1040[y].tax/D.t1040[y].income*100)),borderColor:'#fbbf24',tension:.3,pointRadius:6},
+    {label:'HH Withholding Rate',data:[2023,2024].map(y=>{const h=hh(y);return h.fed/h.w2*100}),borderColor:'#7c6ef6',tension:.3,pointRadius:6},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7294'}}},scales:{x:{ticks:{color:'#6b7294'},grid:{color:'#232838'}},y:{ticks:{color:'#6b7294',callback:v=>v.toFixed(1)+'%'},grid:{color:'#232838'}}}}});
+}
+
+// ================================================================
+//  RETIREMENT TAB
+// ================================================================
+function renderRet(){
+  const limits={2023:22500,2024:23000,2025:23500,2026:23500};
+  let html=`<div class="st"><div class="dot" style="background:var(--purple)"></div> 401(k) Contributions</div>`;
+  html+=`<div class="c" style="overflow-x:auto"><table class="dt"><thead><tr><th>Year</th><th>Person</th><th class="n">Employee</th><th class="n">Employer Match</th><th class="n">Total</th><th class="n">% of W2</th><th class="n">IRS Limit</th></tr></thead><tbody>`;
+  [...yrs,2026].forEach(y=>{
+    const r=D.ravi[y],k=D.kazumi[y],h=hh(y),lim=limits[y];
+    html+=`<tr><td rowspan="3"><strong>${y}</strong></td><td><span class="badge badge-r">Ravi</span></td>
+      <td class="n">${F(r.k401)}</td><td class="n">${F(r.match)}</td><td class="n">${F(r.k401+r.match)}</td>
+      <td class="n">${r.w2?P(r.k401,r.w2):'N/A'}</td>
+      <td class="n">${r.k401>=lim?'<span style="color:var(--green)">&#10003; Maxed</span>':F(lim-r.k401)+' left'}</td></tr>`;
+    html+=`<tr><td><span class="badge badge-k">Kazumi</span></td>
+      <td class="n">${F(k.k401)}</td><td class="n">${F(k.match)}</td><td class="n">${F(k.k401+k.match)}</td>
+      <td class="n">${k.w2?P(k.k401,k.w2):'N/A'}</td>
+      <td class="n">${k.k401>=lim?'<span style="color:var(--green)">&#10003; Maxed</span>':k.k401?F(lim-k.k401)+' left':'&mdash;'}</td></tr>`;
+    html+=`<tr class="tot"><td>Household</td>
+      <td class="n">${F(h.k401)}</td><td class="n">${F(h.match)}</td><td class="n">${F(h.k401+h.match)}</td><td class="n"></td><td class="n"></td></tr>`;
+  });
+  html+=`</tbody></table></div>`;
+
+  const total3yr=yrs.reduce((s,y)=>s+hh(y).k401+hh(y).match,0);
+  html+=`<div class="g g3" style="margin-top:20px">
+    <div class="c"><div class="cl">3-Year Total Saved (2023-2025)</div><div class="cv green">${F(total3yr)}</div><div class="cs">Employee + employer match</div></div>
+    <div class="c"><div class="cl">Ravi Match Rate (2025)</div><div class="cv accent">${P(D.ravi[2025].match,D.ravi[2025].k401)}</div><div class="cs">${F(D.ravi[2025].match)} on ${F(D.ravi[2025].k401)}</div></div>
+    <div class="c"><div class="cl">Avg Annual per Person</div><div class="cv purple">${F(yrs.reduce((s,y)=>s+hh(y).k401,0)/(yrs.length*2))}</div></div>
+  </div>`;
+
+  html+=`<div class="cc" style="margin-top:20px"><h3>401(k) + Match Over Time</h3><div class="cw"><canvas id="rC1"></canvas></div></div>`;
+
+  $('ret').innerHTML=html;
+
+  DC('rC1');
+  CI['rC1']=new Chart($('rC1').getContext('2d'),{type:'bar',data:{labels:yrs,datasets:[
+    {label:'Ravi Employee',data:yrs.map(y=>D.ravi[y].k401),backgroundColor:'rgba(124,110,246,.6)',borderRadius:4},
+    {label:'Ravi Match',data:yrs.map(y=>D.ravi[y].match),backgroundColor:'rgba(124,110,246,.25)',borderRadius:4},
+    {label:'Kazumi Employee',data:yrs.map(y=>D.kazumi[y].k401),backgroundColor:'rgba(244,114,182,.6)',borderRadius:4},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7294'}}},scales:{x:{stacked:true,ticks:{color:'#6b7294'},grid:{color:'#232838'}},y:{stacked:true,ticks:{color:'#6b7294',callback:v=>'$'+v/1e3+'k'},grid:{color:'#232838'}}}}});
+}
+
+// ================================================================
+//  TRENDS TAB
+// ================================================================
+function renderTrends(){
+  const h23=hh(2023),h24=hh(2024),h25=hh(2025);
+  const g2324=((h24.w2-h23.w2)/h23.w2*100).toFixed(1);
+  const g2425=((h25.w2-h24.w2)/h24.w2*100).toFixed(1);
+
+  let html=`<div class="g g4">
+    <div class="c"><div class="cl">2023-2024 Change</div><div class="cv ${+g2324>=0?'green':''}" style="${+g2324<0?'color:var(--red)':''}">${+g2324>=0?'+':''}${g2324}%</div><div class="cs">${F(h24.w2-h23.w2)}</div></div>
+    <div class="c"><div class="cl">2024-2025 Change</div><div class="cv ${+g2425>=0?'green':''}" style="${+g2425<0?'color:var(--red)':''}">${+g2425>=0?'+':''}${g2425}%</div><div class="cs">${F(h25.w2-h24.w2)}</div></div>
+    <div class="c"><div class="cl">Ravi Base Salary Growth</div><div class="cv accent">${((D.ravi[2025].base/D.ravi[2023].base-1)*100).toFixed(1)}%</div><div class="cs">over 3 years</div></div>
+    <div class="c"><div class="cl">Cumulative HH W2 (3yr)</div><div class="cv green">${F(h23.w2+h24.w2+h25.w2)}</div></div>
+  </div>`;
+
+  html+=`<div class="g g2" style="margin-top:12px">
+    <div class="cc"><h3>Household Income Trend</h3><div class="cw"><canvas id="trC1"></canvas></div></div>
+    <div class="cc"><h3>Tax Burden % of W2 Wages</h3><div class="cw"><canvas id="trC2"></canvas></div></div>
+  </div>`;
+
+  // Insights
+  const ht=hh(2025);
+  const totTaxPct=((ht.fed+ht.nj+ht.ss+ht.med)/ht.w2*100).toFixed(1);
+  html+=`<div class="st" style="margin-top:8px"><div class="dot" style="background:var(--purple)"></div> Key Insights</div>`;
+  html+=`<div class="c" style="line-height:1.9;font-size:13px">
+    <div><strong style="color:var(--green)">&#9679;</strong> Household earned <strong>${F(h25.w2)}</strong> in 2025 W2 wages. 3-year total: ${F(h23.w2+h24.w2+h25.w2)}.</div>
+    <div><strong style="color:var(--orange)">&#9679;</strong> Combined tax burden is <strong>${totTaxPct}%</strong> of W2 wages (Fed ${P(ht.fed,ht.w2)}, NJ ${P(ht.nj,ht.w2)}, FICA ${P(ht.ss+ht.med,ht.w2)}).</div>
+    <div><strong style="color:var(--accent)">&#9679;</strong> Both maxed 401(k) in 2023 & 2024. Ravi contributed ${F(D.ravi[2025].k401)} in 2025.</div>
+    <div><strong style="color:var(--red)">&#9679;</strong> 2024 return: <strong>${F(7766)} owed</strong> vs ${F(7035)} refund in 2023. Consider adjusting W-4 withholding.</div>
+    <div><strong style="color:var(--cyan)">&#9679;</strong> Ravi's 2026 YTD: ${F(D.ravi[2026].gross)} gross through ${D.ravi[2026].lastCheck} (includes ${F(D.ravi[2026].incent)} incentive comp).</div>
+    <div><strong style="color:var(--kazumi)">&#9679;</strong> Kazumi's 2025+ data is estimated. Upload her paychecks to get exact figures.</div>
+  </div>`;
+
+  $('trends').innerHTML=html;
+
+  DC('trC1');
+  CI['trC1']=new Chart($('trC1').getContext('2d'),{type:'line',data:{labels:yrs,datasets:[
+    {label:'Household',data:yrs.map(y=>hh(y).w2),borderColor:'#34d399',backgroundColor:'rgba(52,211,153,.08)',fill:true,tension:.3,pointRadius:6},
+    {label:'Ravi',data:yrs.map(y=>D.ravi[y].w2),borderColor:'#7c6ef6',tension:.3,pointRadius:6},
+    {label:'Kazumi',data:yrs.map(y=>D.kazumi[y].w2),borderColor:'#f472b6',tension:.3,pointRadius:6},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7294'}}},scales:{x:{ticks:{color:'#6b7294'},grid:{color:'#232838'}},y:{ticks:{color:'#6b7294',callback:v=>'$'+v/1e3+'k'},grid:{color:'#232838'}}}}});
+
+  DC('trC2');
+  CI['trC2']=new Chart($('trC2').getContext('2d'),{type:'line',data:{labels:yrs,datasets:[
+    {label:'Federal',data:yrs.map(y=>{const h=hh(y);return h.fed/h.w2*100}),borderColor:'#f87171',tension:.3},
+    {label:'NJ State',data:yrs.map(y=>{const h=hh(y);return h.nj/h.w2*100}),borderColor:'#fbbf24',tension:.3},
+    {label:'FICA',data:yrs.map(y=>{const h=hh(y);return(h.ss+h.med)/h.w2*100}),borderColor:'#7c6ef6',tension:.3},
+    {label:'Total',data:yrs.map(y=>{const h=hh(y);return(h.fed+h.nj+h.ss+h.med)/h.w2*100}),borderColor:'#34d399',borderWidth:3,tension:.3},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7294'}}},scales:{x:{ticks:{color:'#6b7294'},grid:{color:'#232838'}},y:{ticks:{color:'#6b7294',callback:v=>v.toFixed(1)+'%'},grid:{color:'#232838'}}}}});
+}
+
+// ================================================================
+function render(id){
+  switch(id){case 'main':renderMain();break;case 'detail':renderDetail();break;case 'taxes':renderTaxes();break;case 'ret':renderRet();break;case 'trends':renderTrends();break;}
+}
+document.addEventListener('DOMContentLoaded',()=>renderMain());
+</script>
+</body>
+</html>
